@@ -1,4 +1,16 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { useAuthStore } from '@/modules/auth/stores/useAuthStore';
+import { ref } from 'vue';
+import { RouterLink } from 'vue-router';
+
+const authStore = useAuthStore();
+
+const userMenuOpen = ref<boolean>(false);
+
+const toggleUserMenu = () => {
+  userMenuOpen.value = !userMenuOpen.value;
+};
+</script>
 
 <template>
   <div class="bg-white">
@@ -342,11 +354,11 @@
 
           <div class="border-t border-gray-200 px-4 py-6">
             <a href="#" class="-m-2 flex items-center p-2">
-              <img
-                src="https://tailwindcss.com/plus-assets/img/flags/flag-canada.svg"
+              <!--  <img
+                src="https://tailwindcss.com/plus-assets/img/flags/flag-peru.svg"
                 alt=""
                 class="block h-auto w-5 shrink-0"
-              />
+              /> -->
               <span class="ml-3 block text-base font-medium text-gray-900">CAD</span>
               <span class="sr-only">, change currency</span>
             </a>
@@ -732,13 +744,63 @@
 
             <div class="ml-auto flex items-center">
               <div class="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:space-x-6">
-                <a href="#" class="text-sm font-medium text-gray-700 hover:text-gray-800"
-                  >Sign in</a
-                >
-                <span class="h-6 w-px bg-gray-200" aria-hidden="true"></span>
-                <a href="#" class="text-sm font-medium text-gray-700 hover:text-gray-800"
-                  >Create account</a
-                >
+                <template v-if="authStore.isUnauthenticated">
+                  <RouterLink
+                    :to="{ name: 'login' }"
+                    class="text-sm font-medium text-gray-700 hover:text-gray-800"
+                    >Iniciar sesión</RouterLink
+                  >
+                  <span class="h-6 w-px bg-gray-200" aria-hidden="true"></span>
+                  <RouterLink
+                    :to="{ name: 'register' }"
+                    class="text-sm font-medium text-gray-700 hover:text-gray-800"
+                    >Crear cuenta</RouterLink
+                  >
+                </template>
+
+                <template v-if="authStore.isAuthenticated">
+                  <!-- Avatar mas dropdown -->
+                  <div class="relative">
+                    <button
+                      type="button"
+                      class="flex items-center text-sm font-medium text-gray-700 hover:text-gray-800"
+                      @click="toggleUserMenu"
+                    >
+                      <img
+                        src="https://static.vecteezy.com/system/resources/previews/013/360/247/non_2x/default-avatar-photo-icon-social-media-profile-sign-symbol-vector.jpg"
+                        alt=""
+                        class="h-8 w-8 rounded-full"
+                      />
+                      <span class="ml-2">Hola, {{ authStore.username }}</span>
+                    </button>
+                    <div
+                      v-if="userMenuOpen"
+                      class="absolute right-0 mt-2 w-48 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none"
+                    >
+                      <div
+                        class="py-1"
+                        role="menu"
+                        aria-orientation="vertical"
+                        aria-labelledby="user-menu"
+                      >
+                        <RouterLink
+                          v-if="authStore.isAdmin"
+                          :to="{ name: 'adminlayout' }"
+                          class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        >
+                          Admin</RouterLink
+                        >
+
+                        <button
+                          @click="authStore.logout()"
+                          class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                        >
+                          Cerrar sesión
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </template>
               </div>
 
               <div class="hidden lg:ml-8 lg:flex">
@@ -748,7 +810,7 @@
                     alt=""
                     class="block h-auto w-5 shrink-0"
                   />
-                  <span class="ml-3 block text-sm font-medium">CAD</span>
+                  <span class="ml-3 block text-sm font-medium">PEN</span>
                   <span class="sr-only">, change currency</span>
                 </a>
               </div>
@@ -757,42 +819,17 @@
               <div class="flex lg:ml-6">
                 <a href="#" class="p-2 text-gray-400 hover:text-gray-500">
                   <span class="sr-only">Search</span>
-                  <svg
-                    class="size-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                    aria-hidden="true"
-                    data-slot="icon"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-                    />
-                  </svg>
+                  <v-icon name="bi-search" class="size-6 text-gray-400 group-hover:text-gray-500" />
                 </a>
               </div>
 
               <!-- Cart -->
               <div class="ml-4 flow-root lg:ml-6">
                 <a href="#" class="group -m-2 flex items-center p-2">
-                  <svg
-                    class="size-6 shrink-0 text-gray-400 group-hover:text-gray-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                    aria-hidden="true"
-                    data-slot="icon"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"
-                    />
-                  </svg>
+                  <v-icon
+                    name="la-shopping-bag-solid"
+                    class="size-6 text-gray-400 group-hover:text-gray-500"
+                  />
                   <span class="ml-2 text-sm font-medium text-gray-700 group-hover:text-gray-800"
                     >0</span
                   >
