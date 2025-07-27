@@ -2,6 +2,7 @@
 import ButtonPaginations from '@/modules/common/components/ButtonPaginations.vue';
 import { getProductsAction } from '@/modules/products/actions';
 import ProductList from '@/modules/products/components/ProductList.vue';
+import SkeletonProductList from '@/modules/products/components/SkeletonProductList.vue';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { computed, watchEffect } from 'vue';
 
@@ -102,14 +103,22 @@ const prevPage = () => {
 </script>
 
 <template>
-  <div v-if="!products">Cargando productos...</div>
+  <section class="bg-white">
+    <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
+      <h2 class="text-2xl font-bold tracking-tight text-gray-900">Todos los productos</h2>
 
-  <ProductList v-else :products="products" />
-  <ButtonPaginations
-    :has-more-data="!!products && products.length >= 10"
-    :is-first-page="page === 1"
-    :page="page"
-    @next="nextPage()"
-    @prev="prevPage()"
-  />
+      <!-- Control de estado de carga -->
+
+      <ProductList v-if="products" :products="products" />
+      <SkeletonProductList v-else />
+      <ButtonPaginations
+        v-if="products && products.length"
+        :has-more-data="!!products && products.length >= 10"
+        :is-first-page="page === 1"
+        :page="page"
+        @next="nextPage()"
+        @prev="prevPage()"
+      />
+    </div>
+  </section>
 </template>
