@@ -80,6 +80,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   const checkAuthStatus = async () => {
     try {
+      // Simular carga de 2 segundos
+      // await new Promise((resolve) => setTimeout(resolve, 2000));
+
       const checkAuthResp = await checkAuthAction();
 
       if (!checkAuthResp.success) {

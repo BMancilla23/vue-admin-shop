@@ -1,10 +1,23 @@
 <script setup lang="ts">
+import { AuthStatus } from '@/modules/auth/interfaces';
 import { useAuthStore } from '@/modules/auth/stores/useAuthStore';
+import FullScreenLoader from '@/modules/common/components/FullScreenLoader.vue';
 import { VueQueryDevtools } from '@tanstack/vue-query-devtools';
+import { onMounted, watchEffect } from 'vue';
 import { RouterView } from 'vue-router';
 import { Toaster } from 'vue-sonner';
 
 const authStore = useAuthStore();
+
+onMounted(() => {
+  if (authStore.isChecking) {
+    authStore.checkAuthStatus();
+  }
+});
+
+watchEffect(() => {
+  console.log('Reactive status', authStore.authStatus);
+});
 
 /* const router = useRouter();
 const route = useRoute() */
@@ -32,8 +45,9 @@ authStore.$subscribe(
 </script>
 
 <template>
-  <FullScreenLoader v-if="authStore.isChecking" />
+  <FullScreenLoader v-if="authStore.authStatus === AuthStatus.Checking" />
   <RouterView v-else />
+
   <Toaster position="top-right" theme="light" richColors />
   <VueQueryDevtools />
 </template>
