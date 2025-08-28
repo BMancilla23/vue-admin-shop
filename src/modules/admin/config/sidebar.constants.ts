@@ -1,0 +1,3 @@
+export const SIDEBAR_WIDTH_EXPANDED = 290;
+export const SIDEBAR_WIDTH_COLLAPSED = 90;
+export const SIDEBAR_BREAKPOINT = 1024; // lg
